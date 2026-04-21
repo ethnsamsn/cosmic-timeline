@@ -1,110 +1,193 @@
-COSMIC TIMELINE VISUALIZER - 1-MONTH PROJECT PLAN
+STELLAR EVOLUTION HR DIAGRAM - 1-MONTH PROJECT PLAN
 ====================================================
 
 CORE DELIVERABLE:
-Interactive web-based timeline showing ~100 key cosmic events from Big Bang (t=0) 
-to heat death of universe (10^100+ years), with logarithmic zoom, event details, 
-and visual polish. Hosted on GitHub Pages for easy resume linking.
+An interactive Hertzsprung-Russell diagram showcasing ~10,000 real stars with 
+detailed Sun lifecycle visualization. Users can contribute verified stars via 
+GitHub, and the diagram animates how stars evolve through different phases. 
+Built with Python/Plotly for rapid development, designed to migrate to D3.js 
+for advanced animations later.
+
+CORE VALUE:
+Combines educational astronomy content (Sun's lifecycle) with collaborative 
+science (open-source star database) - shows both technical skills and passion 
+for real data.
 
 ================================================================================
-WEEK 1: DATA FOUNDATION
+WEEK 1: DATA FOUNDATION & BASIC HR DIAGRAM
 ================================================================================
 
-1. Create project repo with README outlining the concept
-2. Scrape/curate 80-100 cosmic events from Wikipedia's "Timeline of the Far Future" 
-   and "Timeline of the Big Bang"
-3. Structure as JSON with fields: 
-   {timestamp, title, description, category, temperature, significance, sources}
-4. Write Python script to validate data and handle logarithmic timestamp conversions
-5. Export to timeline-data.json
+1. Download HYG Database v4.2 (~120K stars, includes temperature, luminosity, 
+   spectral class) from http://www.astronexus.com/hyg
+
+2. Create Python data pipeline (scripts/process_stars.py):
+   - Filter to ~10K brightest/nearest stars with complete data
+   - Calculate absolute magnitude, convert to luminosity (L/L☉)
+   - Estimate temperature from color index/spectral class
+   - Export to data/stars.json with schema: 
+     {id, name, temperature, luminosity, spectral_class, radius, distance}
+
+3. Create basic Plotly HR diagram (src/hr_diagram.py):
+   - Log-log scatter plot (Temperature vs Luminosity)
+   - Color-code by spectral class (OBAFGKM)
+   - Size by stellar radius
+   - Interactive hover tooltips showing star name/properties
+   - Export to standalone HTML
+
+4. Add Sun position marker with distinct styling
+
+5. Deploy initial version to GitHub Pages
 
 ================================================================================
-WEEK 2: WORKING PROTOTYPE
+WEEK 2: SUN LIFECYCLE VISUALIZATION
 ================================================================================
 
-1. Set up basic HTML/CSS/JS structure (single-page app, no build tools initially)
-2. Integrate vis.js Timeline library (easier than D3.js - well-documented, 
-   handles zoom/pan automatically)
-3. Load JSON data and render basic timeline
-4. Implement logarithmic scale display (vis.js can handle custom time scales)
-5. Add event click → display detail card with description/sources
-6. Deploy basic version to GitHub Pages to verify it works
+1. Download solar evolution track from PARSEC web interface 
+   (http://stev.oapd.inaf.it/cgi-bin/cmd)
+   - 1.0 M☉, solar metallicity, 0-12 billion years
+
+2. Create data/sun_lifecycle.json with 7 key stages:
+   - Main Sequence (current, 4.6 Gyr)
+   - Subgiant (7 Gyr)
+   - Red Giant Branch (10.5 Gyr)
+   - Helium Flash (11 Gyr)
+   - Asymptotic Giant Branch (12 Gyr)
+   - Planetary Nebula (12.1 Gyr)
+   - White Dwarf (12.2+ Gyr)
+
+3. Build stage navigation UI:
+   - Buttons/timeline to switch between stages
+   - Highlight Sun's position on HR diagram for each stage
+   - Side panel with stage description, temperature, luminosity, radius, timeframe
+
+4. Add comparison: overlay evolution path as dotted line on diagram
+
+5. Include educational content: what happens at each stage, Earth's fate, etc.
 
 ================================================================================
-WEEK 3: FEATURES & POLISH
+WEEK 3: OPEN-SOURCE CONTRIBUTION SYSTEM
 ================================================================================
 
-1. Add category filtering (formation events, life milestones, stellar evolution, 
-   cosmic structure)
-2. Color-code events by scale (planetary/stellar/galactic/universal)
-3. Implement "You are here" marker at present day (13.8B years)
-4. Add era backgrounds (early universe = hot colors, far future = dark/cold)
-5. Create cosmic calendar comparison view (compress to 1 year like Carl Sagan)
-6. Write "About" section explaining logarithmic scale and scientific sources
+1. Create CONTRIBUTING.md guide:
+   - Data requirements (must have temperature + luminosity from peer-reviewed source)
+   - JSON schema specification
+   - Citation format for sources
+
+2. Set up contribution workflow:
+   - Users fork repo → add star to data/community_stars.json → submit PR
+   - PR template with checklist (data source, values verified, proper formatting)
+   - Stars from this file render with different color/symbol on diagram
+
+3. Create validation script (scripts/validate_star.py):
+   - Check JSON schema
+   - Verify temperature/luminosity are reasonable (no typos)
+   - Flag if citation missing
+   - Runs automatically via GitHub Actions on PRs
+
+4. Seed data/community_stars.json with 10-15 interesting examples:
+   - Betelgeuse, Rigel, Sirius A/B, Proxima Centauri, etc.
+   - Show proper citation format
 
 ================================================================================
-WEEK 4: FINALIZATION
+WEEK 4: POLISH & ANIMATION (MVP)
 ================================================================================
 
-1. Responsive design polish (desktop-first, but works on tablet)
-2. Performance check - ensure smooth scrolling with 100 events
-3. Add metadata for sharing (Open Graph tags for nice LinkedIn/Twitter previews)
-4. Write comprehensive README with screenshots, scientific methodology, data sources
-5. Record 30-second demo GIF for resume/portfolio
-6. Final deployment + share link testing
+1. Add stellar classification regions to HR diagram:
+   - Background shading for Main Sequence, Giants, Supergiants, White Dwarfs
+   - Label each region
+
+2. Implement simple animation for Sun's evolution:
+   - Plotly's animation_frame parameter
+   - Step through 50 timesteps from PARSEC data
+   - Play/pause controls
+
+3. Add filters/search:
+   - Toggle HYG database stars vs community-contributed stars
+   - Search by star name
+   - Filter by spectral class
+
+4. Create comprehensive README.md:
+   - Project overview with demo GIF
+   - Scientific methodology (how HR diagrams work)
+   - Data sources and citations
+   - Contribution guide link
+   - Installation instructions
+
+5. Record 30-second demo showing:
+   - Full diagram → Sun lifecycle stages → animation → contribution workflow
+
+6. Final deployment to GitHub Pages with custom domain (optional)
 
 ================================================================================
 VERIFICATION CHECKLIST
 ================================================================================
 
-[ ] Timeline loads with all events visible
-[ ] Zoom in/out works smoothly across 10^-43 seconds → 10^100 years range
-[ ] Click any event → detail card appears with description
-[ ] Filter by category shows/hides relevant events
+[ ] HR diagram displays 10K+ stars with correct axes 
+    (Temperature decreasing left-to-right, Luminosity log scale)
+[ ] Click through 7 Sun lifecycle stages, each shows correct position + description
+[ ] Animation plays Sun's evolution smoothly through Main Sequence → White Dwarf
+[ ] Submit test PR adding a star → validation runs → merges correctly → 
+    appears on diagram
+[ ] Hover any star → tooltip shows name, temperature, luminosity, spectral class
 [ ] Works in Chrome, Firefox, Safari
-[ ] GitHub Pages deployment accessible via clean URL
-[ ] README includes scientific citations and methodology
+[ ] README includes proper citations for HYG database and PARSEC
 
 ================================================================================
 TECH STACK
 ================================================================================
 
-- Data processing: Python 3.x (pandas for data cleaning)
-- Frontend: HTML/CSS/vanilla JavaScript with vis.js Timeline library
-- No backend needed - static JSON served from GitHub Pages
-- Optional: Simple Flask app if you want to add API later, but not required for MVP
+DATA PROCESSING:
+- Python 3.x (Pandas for HYG processing, NumPy for calculations)
+
+VISUALIZATION:
+- Plotly (Python) - generates interactive HTML
+
+VALIDATION:
+- Python script + GitHub Actions
+
+HOSTING:
+- GitHub Pages (static HTML)
+
+FUTURE:
+- Migrate to D3.js for smoother animations (post-MVP)
+
+DATA SOURCES:
+- HYG Database v4.2 (CC BY-SA 4.0)
+- PARSEC Stellar Evolution Tracks (academic use OK with citation)
 
 ================================================================================
 KEY DECISIONS
 ================================================================================
 
-✓ Chose vis.js over D3.js: Saves 2 weeks of learning curve while still looking 
-  professional. Can refactor to D3 later if needed for more customization
+✓ Real stars only: Ensures scientific accuracy, builds credibility. Community 
+  contributions must cite sources (SIMBAD, NASA archives, papers)
 
-✓ Static data over live APIs: No cosmic timeline API exists; manual curation 
-  gives better quality control
+✓ Python + Plotly first: Get working diagram in days, not weeks. Can refactor 
+  to D3.js later for advanced animations without changing data pipeline
 
-✓ Desktop-first: Mobile timeline interactions are complex; focus on desktop 
-  demo quality for resume
+✓ Dual focus (Sun + catalog): Sun lifecycle = educational hook, open-source 
+  catalog = technical showcase + ongoing engagement
 
-✓ 100 events, not 500: Quality over quantity - better to have well-researched 
-  events than exhaustive but shallow coverage
+✓ GitHub PR workflow: Authentic open-source experience, natural quality control 
+  through code review
+
+✓ 10K stars, not 120K: Performance (smooth interactions) and curation (quality 
+  over quantity)
 
 ================================================================================
 TIME ESTIMATE
 ================================================================================
 
-30-40 hours total over 4 weeks (~7-10 hours/week) for someone comfortable with 
-Python, learning JS basics along the way.
+30-40 hours over 4 weeks (~7-10 hours/week)
 
 ================================================================================
 WHY THIS PROJECT STANDS OUT FOR RESUME
 ================================================================================
 
-✓ Educational & beautiful - portfolio piece you can show anyone
-✓ Demonstrates range: Data processing (Python), visualization (vis.js), 
-  web dev, scientific accuracy
-✓ Conversation starter in interviews - cosmic perspective is memorable
-✓ Scalable: Start with basic timeline, add features incrementally
-✓ Your knowledge shines - covers cosmology, stellar evolution, exobiology 
-  from your coursework
+✓ Real astronomical data from professional catalogs (HYG, PARSEC)
+✓ Full-stack demonstration: data pipeline, visualization, contribution system
+✓ Open-source collaboration built-in from day one
+✓ Educational value: teaches stellar evolution through interaction
+✓ Your knowledge shines: directly applies stellar evolution coursework
+✓ Conversation starter: "I built an open-source star catalog" is memorable
+✓ Expandable: Clear path to add features (more animations, 3D views, etc.)
